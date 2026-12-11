@@ -70,6 +70,21 @@ function finish() {
   show('result')
 }
 function mute() { setMuted(save.muted); $('mute').textContent = save.muted ? '소리 꺼짐' : '소리 켜짐' }
+/* 전체 화면. 아이폰처럼 지원하지 않는 브라우저에서는 홈 화면에 추가하는 방법을 알려 준다 */
+const root = document.documentElement
+const enter = root.requestFullscreen || root.webkitRequestFullscreen, leave = document.exitFullscreen || document.webkitExitFullscreen
+const canFull = !!enter && !!(document.fullscreenEnabled ?? document.webkitFullscreenEnabled)
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement)
+const installed = navigator.standalone || (matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && !isFull())
+function full() {
+  $('full').hidden = !!installed; $('fullPaused').hidden = !!installed || !canFull
+  for (const b of document.querySelectorAll('.full')) b.textContent = isFull() ? '전체 화면 끄기' : '전체 화면'
+}
+async function toggleFull(b) {
+  if (!canFull) { show('fullHelp'); return }
+  try { await (isFull() ? leave.call(document) : enter.call(root, { navigationUI: 'hide' })) } catch { b.textContent = '전체 화면을 열 수 없어요' }
+}
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, full)
 document.addEventListener('click', e => {
   const b = e.target.closest('button')
   if (!b) return
@@ -87,6 +102,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'next') start(g.index + 1)
   else if (b.id === 'resume' || b.id === 'go') show(null)
   else if (b.id === 'pause') show('paused')
+  else if (b.classList.contains('full')) toggleFull(b)
   else if (b.id === 'toHats') hats()
   else if (b.id === 'toHelp') show('help')
   else if (b.id === 'mute') { save.muted = !save.muted; store(); mute() }
@@ -235,4 +251,4 @@ function frame(now) {
   view.draw(g, dt, !$('title').hidden && !$('menu').hidden)
 }
 if (import.meta.env.DEV) { window.__game = () => g; window.__view = view }
-mute(); home(); requestAnimationFrame(frame)
+mute(); full(); home(); requestAnimationFrame(frame)
