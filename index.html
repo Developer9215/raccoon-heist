@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>야밤 너구리단</title>
+<meta name="claude:search" content="모바일 브라우저에서 하는 3인칭 3D 너구리 도둑 게임. 터치 조이스틱으로 너구리를 움직여 집과 마트와 저택에서 물건을 훔치고 부수며, 점프해 가구에 오르고 서랍과 냉장고를 열며, AI 동료와 큰 물건을 나르고 구제업자를 피한다. 달빛 비치는 동네와 털이 보송한 너구리. Raccoon heist stealth sandbox game in Korean.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="load">동네를 준비하는 중…</div>
+<div id="stick"><i></i></div>
+
+<div id="hud" hidden>
+  <div id="guide" role="status"></div>
+  <div id="top">
+    <div id="goals"></div>
+    <div id="right"><b id="time">3:00</b><span id="cash">0원</span><button id="pause" aria-label="일시정지"><i></i><i></i></button></div>
+  </div>
+  <div id="mess" aria-label="난장판"></div>
+  <div id="vig"></div>
+  <div id="toast" role="status"></div>
+  <div id="rescue"><i></i><span>구출 중</span></div>
+  <div id="goalMark" aria-hidden="true"><b id="goalDist"></b></div>
+  <div id="switchMark" aria-hidden="true">전등 스위치</div>
+  <div id="foes" aria-hidden="true"></div>
+  <div id="acts">
+    <button id="whistle">훔쳐 와</button>
+    <button id="dash">돌진</button>
+    <button id="jump">점프</button>
+    <button id="grab">잡기</button>
+  </div>
+</div>
+
+<main id="menu">
+  <section id="title">
+    <h1 aria-label="야밤 너구리단"><i>야</i><i>밤</i> <i>너</i><i>구</i><i>리</i><i>단</i></h1>
+    <p class="tape">훔치고, 부수고, 해 뜨기 전에 튀어라</p>
+    <div id="levels"></div>
+    <div class="row"><button id="toHats" class="soft">모자 가게</button><button id="toHelp" class="soft">조작법</button><button id="mute" class="soft">소리 켜짐</button></div>
+  </section>
+  <section id="brief" hidden>
+    <h2 id="briefName"></h2><p id="briefTime"></p>
+    <div class="card"><h3>이렇게 하면 성공</h3><ul id="briefGoals"></ul>
+      <p class="how">훔친 물건은 <b>초록 쓰레기통에 넣어야</b> 세어져요. 모두 끝나면 <b>쓰레기통에서 탈출</b>해야 성공이에요.</p></div>
+    <div class="card"><h3>별 받는 법</h3><ul id="briefStars" class="starList"></ul></div>
+    <button id="go" class="go">시작하기</button><button class="soft back">돌아가기</button>
+  </section>
+  <section id="hats" hidden><h2>모자 가게</h2><p id="wallet"></p><div id="hatList"></div><button class="soft back">돌아가기</button></section>
+  <section id="help" hidden>
+    <h2>조작법</h2>
+    <ul>
+      <li><b>이동</b>화면 왼쪽을 누른 채 끌기</li>
+      <li><b>시점</b>화면 오른쪽을 끌어 둘러보기</li>
+      <li><b>잡기·던지기</b>물건을 잡고, 다시 누르면 던져요. 구제업자가 맞으면 기절해요</li>
+      <li><b>점프</b>식탁에 올라가요. 책장처럼 높은 곳은 점프한 뒤 계속 밀면 기어올라요</li>
+      <li><b>열기</b>문, 냉장고, 서랍, 옷장 앞에서 누르세요</li>
+      <li><b>돌진</b>꽃병과 창문을 부수고 가구를 엎어요. 엎을 때마다 5원을 벌지만 소리가 나요</li>
+      <li><b>불 끄기·라디오</b>불을 끄면 잘 안 보이고, 라디오는 구제업자를 유인해요</li>
+      <li><b>훔쳐 와·따라와</b>동료에게 내리는 지시예요</li>
+      <li><b>덤불·탁자 밑</b>빈손으로 들어가면 숨을 수 있어요</li>
+      <li><b>울타리</b>너구리만 넘을 수 있어요</li>
+      <li><b>구출</b>동료가 잡히면 빨간 트럭 옆에서 기다려요</li>
+      <li><b>성공 조건</b>물건을 쓰레기통에 넣어 왼쪽 위 목표를 모두 채운 뒤, 쓰레기통에서 탈출하세요</li>
+    </ul>
+    <p class="small">키보드: 방향키·WASD 이동, 마우스 끌기 시점, 스페이스 점프, E 잡기, Shift 돌진, Q 지시, Esc 일시정지</p>
+    <button class="soft back">돌아가기</button>
+  </section>
+  <section id="paused" hidden><h2>일시정지</h2><button id="resume" class="go">계속하기</button><button class="soft retry">처음부터</button><button class="soft back">그만두기</button></section>
+  <section id="result" hidden><h2 id="resTitle"></h2><div id="stars"></div><p id="resText"></p><p id="resMess"></p><ul id="resList" class="checks"></ul><button id="next" class="go">다음 미션</button><button class="soft retry">다시 하기</button><button class="soft back">처음으로</button></section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
